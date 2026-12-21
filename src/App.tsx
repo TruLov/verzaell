@@ -43,9 +43,10 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [uiKey, settings === undefined]);
 
-  // Spell check, hyphenation and screen readers follow the app language.
+  // Spell check, hyphenation and screen readers follow the app language. Saarländisch has no language tag: German.
   useEffect(() => {
-    document.documentElement.lang = settings?.uiLanguage ?? "en";
+    const lang = settings?.uiLanguage ?? "en";
+    document.documentElement.lang = lang === "saar" ? "de" : lang;
   }, [settings?.uiLanguage]);
 
   const toggle = () => save({ ui: { ...ui, collapsed: !ui.collapsed } });

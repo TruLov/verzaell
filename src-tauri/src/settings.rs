@@ -32,7 +32,7 @@ pub struct Settings {
     pub live_preview: bool,
     /// Dictation recordings are kept this long for the Bench. 0 keeps none.
     pub keep_audio_days: u32,
-    /// App language: "en" | "de" | "ksh". See `i18n.rs` and `src/lang`.
+    /// App language: "en" | "de" | "ksh" | "saar". See `i18n.rs` and `src/lang`.
     pub ui_language: String,
     /// First-run walkthrough finished or skipped.
     pub setup_done: bool,

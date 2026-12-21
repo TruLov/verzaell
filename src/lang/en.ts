@@ -4,7 +4,7 @@ import { counter } from "./util";
 const locale = "en";
 const { n, pl } = counter(locale);
 
-/** Source language. de.ts and ksh.ts must have the same shape: tsc fails on a missing text. */
+/** Source language. de.ts, ksh.ts and saar.ts must have the same shape: tsc fails on a missing text. */
 export const en = {
   locale,
   nav: {

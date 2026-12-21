@@ -4,11 +4,12 @@ import { useSettings } from "./api";
 import { de } from "./lang/de";
 import { en, type Messages } from "./lang/en";
 import { ksh } from "./lang/ksh";
+import { saar } from "./lang/saar";
 
 /** Shown in the picker untranslated. Same codes as `i18n.rs`. */
-export const LANGS = { en: "English", de: "Deutsch", ksh: "Kölsch" } as const;
+export const LANGS = { en: "English", de: "Deutsch", ksh: "Kölsch", saar: "Saarlännisch" } as const;
 export type Lang = keyof typeof LANGS;
-const MESSAGES: Record<Lang, Messages> = { en, de, ksh };
+const MESSAGES: Record<Lang, Messages> = { en, de, ksh, saar };
 
 export type { Messages };
 
