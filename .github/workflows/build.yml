@@ -18,9 +18,8 @@ jobs:
           node-version: 22
       # Version from rust-toolchain.toml.
       - run: rustup show active-toolchain || rustup toolchain install
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: src-tauri
+      # No rust-cache: llama-cpp-sys copies its DLLs next to the binaries only when its build
+      # script runs, and a cached build skips it (STATUS_DLL_NOT_FOUND on Windows).
       - run: npm ci
       - run: cargo fmt --check
         working-directory: src-tauri
