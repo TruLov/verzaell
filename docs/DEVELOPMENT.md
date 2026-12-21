@@ -1,0 +1,37 @@
+# Development
+
+## Requirements
+
+Rust (stable), Node 22, CMake. On Windows also the MSVC build tools.
+
+With Nix, `nix develop` (or direnv with `direnv allow`) provides CMake; Rust, Node and Xcode come from your system.
+
+## Build
+
+```sh
+npm install
+npm run bundle
+```
+
+The bundle is written to `src-tauri/target/release/bundle`. `npm run bundle` builds the release binary first, then bundles it with the llama.cpp libraries from `target/release` (`src-tauri/bundle.macos.json`, `bundle.windows.json`).
+
+## Signing on macOS
+
+macOS ties the Accessibility grant to the app's signature. An ad-hoc build gets a new identity every time, so the grant silently stops working and the hotkey goes dead. Sign every local build with the same certificate; self-signed is enough:
+
+```sh
+APPLE_SIGNING_IDENTITY="<your identity>" npm run bundle
+```
+
+## Tests
+
+```sh
+cd src-tauri
+cargo test
+```
+
+`src/engine_tests.rs` runs the real models. Those tests are ignored by default; the header of that file shows how to run them.
+
+## CI
+
+`.github/workflows/build.yml` builds and tests on macOS and a Windows runner.
