@@ -30,6 +30,8 @@ cd src-tauri
 cargo test
 ```
 
+On Windows, run `node scripts/llama-dlls.mjs debug` from the repo root after the first build: llama-cpp-sys leaves its DLLs in its build folder, and the tests cannot start without them next to the binary (`npm run bundle` does the same for release).
+
 `src/engine_tests.rs` runs the real models. Those tests are ignored by default; the header of that file shows how to run them.
 
 ## CI

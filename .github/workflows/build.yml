@@ -27,6 +27,9 @@ jobs:
       - run: npm run build
       - run: cargo clippy --all-targets -- -D warnings
         working-directory: src-tauri
+      - run: cargo test --no-run
+        working-directory: src-tauri
+      - run: node scripts/llama-dlls.mjs debug
       - run: cargo test
         working-directory: src-tauri
       - run: npm run bundle
