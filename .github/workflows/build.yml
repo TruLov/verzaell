@@ -16,18 +16,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: clippy, rustfmt
+      # Version from rust-toolchain.toml.
+      - run: rustup show active-toolchain || rustup toolchain install
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
       - run: npm ci
-      # llama-cpp-sys and ort-sys copy their libraries into these and fail when a clean build
-      # has not created them yet.
-      - run: mkdir -p target/debug/deps target/debug/examples target/release/deps target/release/examples
-        shell: bash
-        working-directory: src-tauri
       - run: cargo fmt --check
         working-directory: src-tauri
       - run: npm run build

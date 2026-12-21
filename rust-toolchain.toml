@@ -1,0 +1,5 @@
+# llama-cpp-sys-2 0.1.161 and ort-sys rc.12 find target/<profile> as OUT_DIR/../../..; newer cargo
+# nests build dirs one level deeper and breaks that. Lift together with those crates.
+[toolchain]
+channel = "1.99.1"
+components = ["clippy", "rustfmt"]
