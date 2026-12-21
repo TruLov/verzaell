@@ -18,9 +18,12 @@ jobs:
           node-version: 22
       # Version from rust-toolchain.toml.
       - run: rustup show active-toolchain || rustup toolchain install
+      # Windows: llama.cpp's Vulkan shader build nests paths past MAX_PATH under src-tauri/target.
+      - if: runner.os == 'Windows'
+        run: echo "CARGO_TARGET_DIR=C:\t" >> $env:GITHUB_ENV
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: src-tauri
+          workspaces: src-tauri -> ${{ runner.os == 'Windows' && 'C:\t' || 'target' }}
       # llama.cpp's Vulkan backend (Windows) compiles its shaders with the SDK's glslc.
       - if: runner.os == 'Windows'
         uses: jakoch/install-vulkan-sdk-action@v1
@@ -50,4 +53,4 @@ jobs:
           name: verzaell-${{ matrix.os }}
           path: |
             src-tauri/target/release/bundle/dmg/*.dmg
-            src-tauri/target/release/bundle/nsis/*.exe
+            C:/t/release/bundle/nsis/*.exe
