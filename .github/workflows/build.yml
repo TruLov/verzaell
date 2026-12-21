@@ -51,6 +51,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: verzaell-${{ matrix.os }}
-          path: |
-            src-tauri/target/release/bundle/dmg/*.dmg
-            C:/t/release/bundle/nsis/*.exe
+          path: ${{ runner.os == 'Windows' && 'C:/t/release/bundle/nsis/*.exe' || 'src-tauri/target/release/bundle/dmg/*.dmg' }}
