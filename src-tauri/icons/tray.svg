@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44">
+  <!-- macOS menu bar template: shape only, system picks colour. Render: 44x44 PNG, transparent. Mark 32px tall = 16pt, like system menu bar glyphs. -->
+  <g fill="#000" transform="translate(9.83 3) scale(0.317)">
+    <polygon points="0,37 26,49 45,101 33,101"/>
+    <polygon points="59.2,49 75.2,39 48.2,101 45,92.3"/>
+    <polygon points="42.2,59 32.2,36 43.7,0 54.2,36"/>
+  </g>
+</svg>

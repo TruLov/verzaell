@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Verzaell mark: two leaning logs (V) + lozenge flame. Colours: Harvest dark. Regenerate: npx tauri icon src-tauri/icons/source.svg -->
+  <defs>
+    <linearGradient id="flame" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#d9442b"/>
+      <stop offset="0.5" stop-color="#e8824a"/>
+      <stop offset="1" stop-color="#d9a441"/>
+    </linearGradient>
+  </defs>
+  <rect x="64" y="64" width="896" height="896" rx="208" fill="#262220"/>
+  <g transform="translate(276.4 195.4) scale(6.27)">
+    <g fill="#f0e2d0">
+      <polygon points="0,37 26,49 45,101 33,101"/>
+      <polygon points="59.2,49 75.2,39 48.2,101 45,92.3"/>
+    </g>
+    <polygon fill="url(#flame)" points="42.2,59 32.2,36 43.7,0 54.2,36"/>
+  </g>
+</svg>

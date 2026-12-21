@@ -1,0 +1,2 @@
+"NSMicrophoneUsageDescription" = "Verzäll listens to your microphone to turn speech into text. Audio never leaves this computer.";
+"NSAudioCaptureUsageDescription" = "Verzäll records the other side of a call to write meeting notes. Audio never leaves this computer.";

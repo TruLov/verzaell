@@ -1,0 +1,70 @@
+[package]
+name = "verzaell"
+version = "0.1.0"
+license = "MIT"
+edition = "2021"
+description = "Local voice dictation and meeting notes"
+
+[lib]
+name = "verzaell_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png", "macos-private-api"] }
+tauri-plugin-autostart = "2"
+tauri-plugin-notification = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+log = "0.4"
+env_logger = "0.11"
+parking_lot = "0.12"
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1", features = ["v4"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream"] }
+futures-util = "0.3"
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "fs", "io-util", "macros"] }
+cpal = "0.18"
+arboard = "3"
+active-win-pos-rs = "0.11"
+regex = "1"
+symphonia = { version = "0.6", features = ["all"] }
+transcribe-rs = { version = "0.3", features = ["onnx", "whisper-cpp", "vad-silero"] }
+# transcribe-rs 0.3 breaks against newer ort release candidates.
+ort = "=2.0.0-rc.12"
+# Filterbank features for the speaker model. Already in the tree through transcribe-rs.
+rustfft = "6"
+# dynamic-link: llama.cpp and whisper.cpp each vendor their own ggml; static linking both collides.
+llama-cpp-2 = { version = "0.1", features = ["dynamic-link"] }
+whatlang = "0.18.0"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+transcribe-rs = { version = "0.3", features = ["whisper-metal"] }
+llama-cpp-2 = { version = "0.1", features = ["metal"] }
+core-graphics = "0.25"
+# CoreML runs Parakeet on the Neural Engine. See stt_coreml.rs.
+objc2 = "0.6"
+objc2-foundation = "0.3"
+objc2-core-ml = "0.3"
+core-foundation = "0.10"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+winreg = "0.55"
+windows = { version = "0.61", features = [
+  "Win32_Foundation",
+  "Win32_UI_WindowsAndMessaging",
+  "Win32_UI_Input_KeyboardAndMouse",
+  "Win32_System_LibraryLoader",
+  "Win32_System_Threading",
+] }
+
+[profile.release]
+lto = "thin"
+strip = true
