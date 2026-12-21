@@ -21,6 +21,13 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
+      # llama.cpp's Vulkan backend (Windows) compiles its shaders with the SDK's glslc.
+      - if: runner.os == 'Windows'
+        uses: jakoch/install-vulkan-sdk-action@v1
+        with:
+          install_runtime: false
+          cache: true
+          stripdown: true
       - run: npm ci
       - run: cargo fmt --check
         working-directory: src-tauri

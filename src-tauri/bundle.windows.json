@@ -5,7 +5,8 @@
       "target/release/llama-common.dll": "llama-common.dll",
       "target/release/ggml.dll": "ggml.dll",
       "target/release/ggml-base.dll": "ggml-base.dll",
-      "target/release/ggml-cpu.dll": "ggml-cpu.dll"
+      "target/release/ggml-cpu.dll": "ggml-cpu.dll",
+      "target/release/ggml-vulkan.dll": "ggml-vulkan.dll"
     }
   }
 }
