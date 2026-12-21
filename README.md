@@ -52,7 +52,7 @@ Hold a key, speak, the text lands in whatever app you are in.
 
 ## Quick start
 
-Needs Rust (stable), Node 22 and CMake (on Windows also the MSVC build tools).
+Needs Rust (stable), Node 22 and CMake (on Windows also the MSVC build tools, Vulkan SDK and Ninja, see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)).
 
 ```sh
 npm install

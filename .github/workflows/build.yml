@@ -28,6 +28,11 @@ jobs:
           install_runtime: false
           cache: true
           stripdown: true
+      # The Visual Studio generator races vulkan-shaders-gen's ExternalProject steps; Ninja does not.
+      - if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+      - if: runner.os == 'Windows'
+        run: echo "CMAKE_GENERATOR=Ninja" >> $env:GITHUB_ENV
       - run: npm ci
       - run: cargo fmt --check
         working-directory: src-tauri
