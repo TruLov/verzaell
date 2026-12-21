@@ -184,6 +184,12 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         tray_items: Mutex::new(tray_items),
     });
 
+    // Windows open only now: on Windows the page calls commands while setup is still building the
+    // tray, before AppState is managed, and React never renders.
+    for config in app.config().app.windows.clone() {
+        tauri::WebviewWindowBuilder::from_config(app.handle(), &config)?.build()?;
+    }
+
     dictation::purge_audio(&app.state::<AppState>());
     if let Some(overlay) = app.get_webview_window("overlay") {
         position_overlay(&overlay);

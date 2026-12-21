@@ -14,6 +14,7 @@
     "windows": [
       {
         "label": "main",
+        "create": false,
         "title": "Verzäll",
         "width": 1040,
         "height": 720,
@@ -24,6 +25,7 @@
       },
       {
         "label": "overlay",
+        "create": false,
         "url": "overlay.html",
         "width": 380,
         "height": 96,
