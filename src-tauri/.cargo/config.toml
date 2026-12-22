@@ -1,0 +1,4 @@
+[env]
+# llama.cpp links any OpenSSL it finds on the build machine; users do not have those DLLs and the
+# app fails to start. Verzäll never downloads through llama.cpp. llama-cpp-sys forwards CMAKE_* only.
+CMAKE_DISABLE_FIND_PACKAGE_OpenSSL = "TRUE"

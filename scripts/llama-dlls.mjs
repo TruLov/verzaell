@@ -16,6 +16,9 @@ export function copyLlamaDlls(profile) {
     .filter((d) => fs.existsSync(d))
     .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
   if (!bins.length) throw new Error(`no llama.cpp DLLs under ${target}/build`);
+  for (const dll of fs.readdirSync(bins[0]).filter((f) => f.endsWith(".dll")))
+    if (/lib(crypto|ssl)-/.test(fs.readFileSync(path.join(bins[0], dll), "latin1")))
+      throw new Error(`${dll} needs OpenSSL, see src-tauri/.cargo/config.toml; rebuild llama-cpp-sys-2`);
   const dests = new Set([target, path.join(target, "deps"), path.join("src-tauri", "target", profile)]);
   for (const dest of dests) {
     fs.mkdirSync(dest, { recursive: true });
