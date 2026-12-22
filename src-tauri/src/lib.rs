@@ -186,19 +186,96 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
 
     // Windows open only now: on Windows the page calls commands while setup is still building the
     // tray, before AppState is managed, and React never renders.
-    for config in app.config().app.windows.clone() {
-        tauri::WebviewWindowBuilder::from_config(app.handle(), &config)?.build()?;
+    for config in &app.config().app.windows {
+        open_window(app.handle(), config, true)?;
     }
 
     dictation::purge_audio(&app.state::<AppState>());
-    if let Some(overlay) = app.get_webview_window("overlay") {
-        position_overlay(&overlay);
-        let _ = overlay.set_ignore_cursor_events(true);
-    }
     start_hotkeys(app.handle(), machine);
     meeting::run_detector(app.handle().clone());
     warm_speech(app.handle());
     Ok(())
+}
+
+fn open_window(
+    app: &AppHandle,
+    config: &tauri::utils::config::WindowConfig,
+    visible: bool,
+) -> tauri::Result<()> {
+    let window = tauri::WebviewWindowBuilder::from_config(app, config)?
+        .visible(visible)
+        .build()?;
+    if config.label == "overlay" {
+        position_overlay(&window);
+        let _ = window.set_ignore_cursor_events(true);
+    }
+    #[cfg(target_os = "windows")]
+    reopen_on_webview_exit(&window, config.clone())?;
+    Ok(())
+}
+
+/// Windows ends WebView2 under a running app, e.g. to update it. The window then stays blank for
+/// good, and Tauri does not report it: replace the window.
+#[cfg(target_os = "windows")]
+fn reopen_on_webview_exit(
+    window: &tauri::WebviewWindow,
+    config: tauri::utils::config::WindowConfig,
+) -> tauri::Result<()> {
+    use webview2_com::{Microsoft::Web::WebView2::Win32::*, ProcessFailedEventHandler};
+
+    let app = window.app_handle().clone();
+    let mut reopening = false;
+    window.with_webview(move |webview| {
+        let handler = ProcessFailedEventHandler::create(Box::new(move |_, args| {
+            let mut kind = COREWEBVIEW2_PROCESS_FAILED_KIND::default();
+            if let Some(args) = args {
+                // SAFETY: `kind` outlives the call.
+                unsafe { args.ProcessFailedKind(&mut kind)? };
+            }
+            // WebView2 restarts its other processes by itself.
+            let fatal = kind == COREWEBVIEW2_PROCESS_FAILED_KIND_BROWSER_PROCESS_EXITED
+                || kind == COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED;
+            if fatal && !reopening {
+                reopening = true;
+                log::warn!("WebView2 of {} ended ({}), reopening", config.label, kind.0);
+                let (app, config) = (app.clone(), config.clone());
+                std::thread::spawn(move || reopen_window(&app, &config));
+            }
+            Ok(())
+        }));
+        let mut token = 0;
+        // SAFETY: called on the webview's thread with valid COM objects.
+        let added = unsafe {
+            webview
+                .controller()
+                .CoreWebView2()
+                .and_then(|core| core.add_ProcessFailed(&handler, &mut token))
+        };
+        if let Err(e) = added {
+            log::error!("watching WebView2: {e}");
+        }
+    })
+}
+
+#[cfg(target_os = "windows")]
+fn reopen_window(app: &AppHandle, config: &tauri::utils::config::WindowConfig) {
+    let mut visible = true;
+    if let Some(window) = app.get_webview_window(&config.label) {
+        visible = window.is_visible().unwrap_or(true);
+        let _ = window.destroy();
+    }
+    // The pause lets an update finish and keeps a page that always crashes from spinning.
+    for _ in 0..10 {
+        std::thread::sleep(Duration::from_secs(2));
+        // The label is free once the old window is gone.
+        if app.get_webview_window(&config.label).is_some() {
+            continue;
+        }
+        match open_window(app, config, visible) {
+            Ok(()) => return,
+            Err(e) => log::error!("reopening {}: {e}", config.label),
+        }
+    }
 }
 
 /// Bottom center of the primary monitor, above the Dock / taskbar.
@@ -294,6 +371,16 @@ pub fn run() {
             commands::history_redo,
             commands::meeting_pause,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running Verzäll");
+        .build(tauri::generate_context!())
+        .expect("error while running Verzäll")
+        .run(|_app, _event| {
+            // No code: the last window closed. Happens while both windows are being replaced.
+            #[cfg(target_os = "windows")]
+            if let tauri::RunEvent::ExitRequested {
+                code: None, api, ..
+            } = _event
+            {
+                api.prevent_exit();
+            }
+        });
 }

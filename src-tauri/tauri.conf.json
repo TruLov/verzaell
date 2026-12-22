@@ -25,6 +25,7 @@
       },
       {
         "label": "overlay",
+        "title": "Verzäll",
         "create": false,
         "url": "overlay.html",
         "width": 380,
