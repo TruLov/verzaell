@@ -2,7 +2,7 @@
 
 ## Requirements
 
-Rust (stable), Node 22, CMake. On Windows also the MSVC build tools.
+Rust (stable), Node 22, CMake. On Windows also the MSVC build tools, the Vulkan SDK and Ninja: build from a Developer PowerShell with `CMAKE_GENERATOR=Ninja` set, because the Visual Studio generator breaks llama.cpp's Vulkan shader build. Also set a short `CARGO_TARGET_DIR` such as `C:\t`: under `src-tauri\target` that build exceeds the 260-character path limit of the MSVC linker.
 
 With Nix, `nix develop` (or direnv with `direnv allow`) provides CMake; Rust, Node and Xcode come from your system.
 

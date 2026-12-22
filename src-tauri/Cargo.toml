@@ -56,7 +56,11 @@ objc2-core-ml = "0.3"
 core-foundation = "0.10"
 
 [target.'cfg(target_os = "windows")'.dependencies]
+# Rewrites on the GPU. The Vulkan runtime ships with every current GPU driver; building needs the Vulkan SDK.
+llama-cpp-2 = { version = "0.1", features = ["vulkan"] }
 winreg = "0.55"
+# Same version as Tauri's: its COM types cross the API.
+webview2-com = "0.39"
 windows = { version = "0.61", features = [
   "Win32_Foundation",
   "Win32_UI_WindowsAndMessaging",
